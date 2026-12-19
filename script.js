@@ -21,17 +21,72 @@ function renderProducts() {
   });
 }
 
+const cartList = document.querySelector("#cart-list");
+const clearCartBtn = document.querySelector("#clear-cart-btn");
+let cart =JSON.parse(sessionStorage.getItem("cart")) || [];
+
+productList.addEventListener("click", (e) => {
+  if (e.target.classList.contains("add-to-cart-btn")) {
+    let id = e.target.dataset.id;
+    id = Number(id);
+    addToCart(id);
+  }
+})
+
+cartList.addEventListener("click",(e)=>{
+  if(e.target.classList.contains("remove-to-cart-btn")){
+    let id=e.target.dataset.id;
+    id=Number(id);
+    removeFromCart(id);
+  }
+})
+
+
+clearCartBtn.addEventListener("click",clearCart)
+
 // Render cart list
-function renderCart() {}
+function renderCart() {
+  cartList.innerHTML = "";
+  cart.forEach((product) => {
+    const li = document.createElement("li");
+    li.innerHTML = `${product.name} - $${product.price} <button class="remove-to-cart-btn" data-id="${product.id}">Remove to Cart</button>`;
+    cartList.appendChild(li);
+  });
+}
 
 // Add item to cart
-function addToCart(productId) {}
+function addToCart(productId) {
+  products.map((product) => {
+    if (product.id === productId) {
+      cart.push(product);
+      saveData();
+      renderCart();
+      return;
+    }
+  })
+}
 
 // Remove item from cart
-function removeFromCart(productId) {}
+function removeFromCart(productId) { 
+  const index=cart.findIndex((product)=>product.id===productId);
+  if(index!==-1){
+    cart.splice(index,1);
+    saveData();
+    renderCart();
+  }
+}
 
 // Clear cart
-function clearCart() {}
+function clearCart() {
+  cart=[];
+  saveData();
+  renderCart();
+ }
+
+ 
+function saveData(){
+  sessionStorage.setItem("cart",JSON.stringify(cart));
+} 
 
 // Initial render
 renderProducts();
